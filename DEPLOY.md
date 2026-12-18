@@ -1,4 +1,4 @@
-# Deploy Preshare 0.1.1
+# Deploy Preshare 0.1.2
 
 Use this standalone project as the application root. The root contains
 `package.json`, `vercel.json`, `startup.sh`, `index.html`, `src/`, `tests/`,
@@ -13,7 +13,7 @@ the old Vite starter, a database migration or `preshare-server.mjs`.
 
 1. Use Node 20 or newer. Run `npm install --omit=dev --no-audit --no-fund`
    and `npm run build` at the project root. There are no package dependencies.
-   The build runs 129 checks, then writes 30 static files to `dist/`.
+   The build runs 129 checks, then writes 33 static files to `dist/`.
 2. For the Grok workspace preview, run `sh startup.sh` from the root. It
    starts the site on port 8080. For a foreground local preview of the
    production build use `npm run preview` on loopback port 8081.
@@ -27,6 +27,10 @@ the old Vite starter, a database migration or `preshare-server.mjs`.
    Keep JS files served as JavaScript. Missing paths must return 404, not a
    fallback copy of index.html. A preview frame may restrict downloads.
    Check downloads in a full browser tab.
+
+Include the complete site with LICENSE, NOTICE, LICENSE_SCOPE.md, NOTICES.txt
+and vendor/fflate-LICENSE.txt. Confirm the footer and skill identify PolyForm
+Noncommercial 1.0.0. The build checks the license files before copying.
 
 ## Production boundary
 

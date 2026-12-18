@@ -1,4 +1,4 @@
-import { promptText, skillText } from "../src/content/text.js";
+import { promptText, skillText, skillFiles } from "../src/content/text.js";
 // expected findings per fixture
 
 import { BINARY_PROBE, TWO_MB, classifyFile, projectContext } from "../src/engine/classify.js";
@@ -1000,10 +1000,13 @@ export function defineScanTests(test) {
     }
   });
   test("skill download contains the complete skill", () => {
-    const zip = buildZip([{ path: "preshare/SKILL.md", text: skillText }]);
+    const zip = buildZip(skillFiles);
     const files = filesFromZip(zip);
-    assert(files.length === 1 && files[0].path === "SKILL.md", "incorrect skill archive layout");
-    assert(files[0].text === skillText && skillText.includes("name: preshare"), "incomplete skill ZIP");
+    const contents = new Map(files.map(file => [file.path, file.text]));
+    assert(contents.size === 4 && contents.get("SKILL.md") === skillText, "incomplete skill ZIP");
+    assert(contents.get("LICENSE")?.startsWith("# PolyForm Noncommercial License 1.0.0"), "wrong license");
+    assert(contents.get("NOTICE")?.includes("Required Notice: Preshare"), "missing required notices");
+    assert(contents.get("NOTICES.txt")?.includes("Preshare historical notice"), "missing earlier notices");
   });
   test("our own SKILL.md has no G2 findings", async () => {
     if (typeof document === "undefined") {

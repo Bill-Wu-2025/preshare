@@ -1,5 +1,5 @@
 // Wires the page together.
-import { promptText, skillText } from "./content/text.js";
+import { promptText, skillText, skillFiles } from "./content/text.js";
 
 import { checklist } from "./content/checklist.js";
 import { scan } from "./engine/scan.js";
@@ -214,7 +214,7 @@ downloadSkill?.addEventListener("click", () => {
     return;
   }
   try {
-    const zipped = buildZip([{ path: "preshare/SKILL.md", text }]);
+    const zipped = buildZip(skillFiles);
     if (!zipped?.byteLength) {
       skillStatus.textContent = "Could not build the skill zip.";
       return;

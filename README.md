@@ -1,6 +1,9 @@
 # Preshare
 
-**Version 0.1.1** · [Deployment guide](DEPLOY.md) · [Changes](CHANGELOG.md)
+**Source available for noncommercial use.** The [PolyForm Noncommercial License 1.0.0](LICENSE)
+applies to the project materials covered by this release. See [scope and prior rights](LICENSE_SCOPE.md).
+
+**Version 0.1.2** · [Deployment guide](DEPLOY.md) · [Changes](CHANGELOG.md)
 
 Check your Grok Build app before you share the link.
 
@@ -9,7 +12,7 @@ API keys, credential files, source maps, personal data, and databases
 anyone can open. It tells you what it found, why it matters, and the
 exact fix. Then it walks you through the publish settings it can't see.
 
-The MIT-licensed web app checks local folders and ZIPs in your browser.
+The web app checks local folders and ZIPs in your browser.
 If you choose the GitHub option, your browser requests the public repository
 and its files from GitHub. The separate prompt and skill run in the agent
 you choose, under that service’s data policies.
@@ -25,7 +28,7 @@ a FIX / CHECK / FYI report. No export needed.
 ### 2. Add the skill
 
 If you use Grok Build in the terminal or desktop app, copy
-[the skill folder](.grok/skills/preshare/) into `.grok/skills/` in your project and ask:
+[the skill folder](.grok/skills/preshare/) into `.grok/skills/` in your project. The web download also includes the applicable notices. Ask:
 
 > Is this safe to share?
 
@@ -94,7 +97,7 @@ The sample project and tests contain simulated findings. The two copies of
 
 ## Contributing
 
-After changing `src/content/self-check.txt` or `src/content/skill/SKILL.md`,
+After changing the prompt, the skill, or the bundled notices,
 run `npm run sync:content` to refresh the embedded text and the installable skill.
 Run `npm test` and commit the synced files together.
 
@@ -103,7 +106,12 @@ and a test. Never commit a real key, even a revoked one.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Use, modification and redistribution are allowed for the purposes listed in
+[PolyForm Noncommercial 1.0.0](LICENSE). General commercial use of covered
+material requires separate permission. Include the terms or their URL and
+the [required notices](NOTICE) when distributing copies.
+The [scope](LICENSE_SCOPE.md) explains organizational permissions and earlier
+MIT grants. Keep [prior notices](NOTICES.txt) with earlier material.
 
 The ZIP reader uses the unmodified browser module from
 [fflate 0.8.4](https://www.npmjs.com/package/fflate/v/0.8.4)

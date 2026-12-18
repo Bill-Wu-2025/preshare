@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Adopt PolyForm Noncommercial 1.0.0 for covered project material. Document prior rights and third-party terms.
+- Include license information with the static site, portable prompt and skill. Check it before building.
+
 ## 0.1.1
 
 - Serve and deploy the same static site from `dist/`. Include a standalone Node build, Grok preview startup and Vercel configuration.

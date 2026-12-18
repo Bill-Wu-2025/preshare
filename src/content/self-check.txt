@@ -1,4 +1,10 @@
-PRESHARE SELF-CHECK (v0.1)
+PRESHARE SELF-CHECK (v0.1.2)
+Preshare 0.1.2 | PolyForm Noncommercial 1.0.0
+https://polyformproject.org/licenses/noncommercial/1.0.0
+Required Notice: Copyright (c) 2026 Bill-Wu-2025, for project-specific material the maintainer is entitled to license.
+Required Notice: Preshare — https://github.com/Bill-Wu-2025/preshare
+Scope and prior rights: https://github.com/Bill-Wu-2025/preshare/blob/main/LICENSE_SCOPE.md
+
 I'm about to share this app's link. Check this project for problems first. Don't change any file during this check.
 
 Read every file in this project: code, config, data files, files in public or static folders, built output, and hidden files such as .env. If you can't read some files, list them at the end.

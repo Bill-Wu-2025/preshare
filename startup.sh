@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")"
 url=http://127.0.0.1:8080/
 ready() {
-  curl -fsS --max-time 2 "$url" 2>/dev/null | grep -q 'name="version" content="0.1.1"'
+  curl -fsS --max-time 2 "$url" 2>/dev/null | grep -q 'name="version" content="0.1.2"'
 }
 if ready; then exit 0; fi
 HOST=0.0.0.0 PORT=8080 npm run dev >/tmp/preshare-preview.log 2>&1 </dev/null &

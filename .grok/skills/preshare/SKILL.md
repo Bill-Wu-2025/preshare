@@ -1,15 +1,23 @@
 ---
 name: preshare
 description: Checks a web app project before its link is shared, published or exported. Finds hard-coded API keys and tokens (xAI, OpenAI, Anthropic, Stripe, AWS, Google, GitHub, Supabase and more), .env and credential files, source maps, personal data in data files, open Firebase or Supabase rules, AI APIs called from browser code, and risky skill files, then lists the publish settings to confirm by hand. Use before publishing to grok.me, sharing an app link on X, or exporting to GitHub, or when the user says preshare, pre-share check, or asks whether an app is safe to share.
-license: MIT
+license: PolyForm-Noncommercial-1.0.0
 compatibility: Grok Build and other agents that load SKILL.md from .grok/skills, .agents/skills or .claude/skills. Reads project files only. Needs no network access.
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Preshare: check an app before sharing its link
 
 Only check the project you're working in. Never open, fetch or scan a live app URL, including grok.me links.
+
+## License
+
+Preshare 0.1.2 | PolyForm Noncommercial 1.0.0
+https://polyformproject.org/licenses/noncommercial/1.0.0
+Required Notice: Copyright (c) 2026 Bill-Wu-2025, for project-specific material the maintainer is entitled to license.
+Required Notice: Preshare — https://github.com/Bill-Wu-2025/preshare
+Scope and prior rights: https://github.com/Bill-Wu-2025/preshare/blob/main/LICENSE_SCOPE.md
 
 ## Steps
 

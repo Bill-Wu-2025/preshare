@@ -1,3 +1,4 @@
+import "./check-license.mjs";
 import { defineScanTests } from "../tests/cases.js";
 import { promptText } from "../src/content/text.js";
 import { strict as assert } from "node:assert";

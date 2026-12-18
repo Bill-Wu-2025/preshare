@@ -1,4 +1,5 @@
-import { copyFileSync, lstatSync, mkdirSync, readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { readFileSync, copyFileSync, lstatSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { siteFiles } from "./site-files.mjs";
@@ -25,4 +26,10 @@ for (const name of siteFiles) {
   mkdirSync(dirname(file), { recursive: true });
   copyFileSync(join(root, name), file);
 }
+for (const name of siteFiles) {
+  if (!readFileSync(join(out, name)).equals(readFileSync(join(root, name)))) {
+    throw new Error("Build mismatch: " + name);
+  }
+}
+execFileSync(process.execPath, [join(root, "scripts/test-interface.mjs"), "--built"], { stdio: "inherit" });
 console.log("Built", siteFiles.length, "static files in dist/");

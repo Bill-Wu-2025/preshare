@@ -81,42 +81,79 @@ function paint() {
   });
 }
 
-async function checkFiles(files) {
-  if (!scanStatus || !reportRoot) return;
-  if (!files.length) {
-    scanStatus.textContent = "No files found.";
-    reportRoot.replaceChildren();
-    return;
-  }
-  scanStatus.textContent = `Checking ${files.length} files…`;
-  reportRoot.replaceChildren();
-  await paint();
-  const report = scan(files);
-  scanStatus.textContent = "";
-  renderReport(reportRoot, report);
+// Exactly one scan owns every result, action and status. Invalidate synchronously,
+// before reading a file, validating a URL, or starting a network request.
+let activeScan;
+function refreshRepoButton() {
+  githubCheck.disabled = activeScan?.kind === "GitHub" || !githubCheckAllowed(githubOwn.checked);
 }
 
-folderInput?.addEventListener("change", async () => {
-  const list = folderInput.files;
-  if (!list?.length) return;
-  try {
-    await checkFiles(await filesFromFileList(list, "folder"));
-  } catch {
-    if (scanStatus) scanStatus.textContent = "Could not read that folder.";
-  }
-  folderInput.value = "";
-});
+function resetScan() {
+  activeScan?.controller.abort();
+  activeScan = undefined;
+  reportRoot.replaceChildren();
+  scanStatus.textContent = "";
+  githubStatus.textContent = "";
+  downloadStatus.textContent = "";
+  renderChecklist(document.querySelector("#checklist-title"), document.querySelector("#checklist"), checklist);
+  refreshRepoButton();
+}
 
-zipInput?.addEventListener("change", async () => {
-  const list = zipInput.files;
-  if (!list?.length) return;
-  try {
-    await checkFiles(await filesFromFileList(list, "zip"));
-  } catch {
-    if (scanStatus) scanStatus.textContent = "Could not read that zip.";
+async function runScan(kind, read) {
+  resetScan();
+  const isRepo = kind === "GitHub";
+  if (!isRepo) {
+    githubOwn.checked = false;
+    githubUrl.value = "";
   }
-  zipInput.value = "";
-});
+  const job = { kind, controller: new AbortController() };
+  activeScan = job;
+  refreshRepoButton();
+  scanStatus.textContent = isRepo ? "Reading repository…" : "Reading files…";
+  try {
+    const { files, source } = await read({
+      signal: job.controller.signal,
+      onProgress({ done, total }) {
+        if (activeScan === job) scanStatus.textContent = `Downloading ${done} of ${total}…`;
+      },
+    });
+    if (activeScan !== job) return;
+    if (!files.length) {
+      scanStatus.textContent = "No files found. No report was created.";
+      return;
+    }
+    scanStatus.textContent = `Checking ${files.length} files…`;
+    await paint();
+    if (activeScan !== job) return;
+    const report = scan(files);
+    report.source = source;
+    scanStatus.textContent = "";
+    renderReport(reportRoot, report);
+  } catch (err) {
+    if (activeScan !== job) return;
+    job.controller.abort();
+    reportRoot.replaceChildren();
+    scanStatus.textContent = "";
+    const status = isRepo ? githubStatus : scanStatus;
+    status.textContent = err instanceof GithubError ? err.message : `Could not read that ${kind}. No report was created.`;
+  } finally {
+    if (activeScan === job) {
+      activeScan = undefined;
+      refreshRepoButton();
+    }
+  }
+}
+
+for (const [input, kind] of [[folderInput, "folder"], [zipInput, "zip"]]) {
+  input.addEventListener("change", () => {
+    const files = Array.from(input.files ?? []);
+    if (!files.length) return; // The user cancelled the picker.
+    input.value = "";
+    const folder = files[0].webkitRelativePath?.split("/")[0];
+    const source = kind === "zip" ? "ZIP: " + files[0].name : "Folder: " + (folder || "Local files");
+    return runScan(kind, async () => ({ files: await filesFromFileList(files, kind), source }));
+  });
+}
 
 filePanel?.addEventListener("dragenter", (event) => {
   event.preventDefault();
@@ -136,11 +173,9 @@ filePanel?.addEventListener("dragleave", (event) => {
 filePanel?.addEventListener("drop", async (event) => {
   event.preventDefault();
   dropZone?.classList.remove("drop-active");
-  try {
-    await checkFiles(await filesFromDataTransfer(event.dataTransfer));
-  } catch {
-    if (scanStatus) scanStatus.textContent = "Could not read that drop.";
-  }
+  const items = Array.from(event.dataTransfer.files ?? []);
+  const source = items.length === 1 ? "Drop: " + items[0].name : `Drop: ${items.length} items`;
+  await runScan("drop", async () => ({ files: await filesFromDataTransfer(event.dataTransfer), source }));
 });
 
 function inPreviewFrame() {
@@ -162,30 +197,23 @@ function saveBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 
-githubOwn?.addEventListener("change", () => {
-  if (githubCheck) githubCheck.disabled = !githubCheckAllowed(githubOwn.checked);
+githubUrl.addEventListener("input", () => {
+  githubOwn.checked = false;
+  resetScan();
+});
+githubOwn.addEventListener("change", () => {
+  if (!githubOwn.checked && activeScan?.kind === "GitHub") resetScan();
+  refreshRepoButton();
 });
 
-githubForm?.addEventListener("submit", async (event) => {
+githubForm.addEventListener("submit", event => {
   event.preventDefault();
-  if (!githubCheckAllowed(githubOwn?.checked)) return;
-  if (githubStatus) githubStatus.textContent = "";
-  if (githubCheck) githubCheck.disabled = true;
-  try {
-    const loaded = await loadGithubRepo(githubUrl?.value ?? "", {
-      onProgress({ done, total }) {
-        if (scanStatus) scanStatus.textContent = `Downloading ${done} of ${total}…`;
-      },
-    });
-    await checkFiles(loaded.files);
-  } catch (err) {
-    if (scanStatus) scanStatus.textContent = "";
-    if (githubStatus) {
-      githubStatus.textContent = err instanceof GithubError ? err.message : "Could not read that GitHub repo.";
-    }
-  } finally {
-    if (githubCheck) githubCheck.disabled = !githubCheckAllowed(githubOwn?.checked);
-  }
+  if (!githubCheckAllowed(githubOwn.checked) || githubCheck.disabled) return;
+  const url = githubUrl.value;
+  return runScan("GitHub", async options => {
+    const { files, owner, repo, branch } = await loadGithubRepo(url, options);
+    return { files, source: `GitHub: ${owner}/${repo} (${branch})` };
+  });
 });
 
 downloadSample?.addEventListener("click", () => {

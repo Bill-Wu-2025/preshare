@@ -135,7 +135,7 @@ function renderTools(report) {
 function renderBadge(report) {
   const section = el("section", "badge-block");
   if (!offersBadge(report)) {
-    section.append(el("p", "badge-note", badgeBlocked));
+    section.append(el("p", "badge-note", report.filesChecked ? badgeBlocked : "No files checked. No badge issued."));
     return section;
   }
   const date = badgeDate(report.createdAt);
@@ -162,7 +162,11 @@ export function renderReport(root, report) {
   const summary = el("p", "scan-summary", summaryLine(report));
   summary.id = "scan-summary";
   summary.setAttribute("role", "status");
-  root.append(summary);
+  const source = el("p", "scan-source", report.source);
+  const time = el("time", "", report.createdAt);
+  time.dateTime = report.createdAt;
+  source.append(document.createTextNode(" · "), time);
+  root.append(source, summary);
   root.append(renderTools(report));
   root.append(renderBadge(report));
   for (const group of GROUPS) {

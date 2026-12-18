@@ -258,6 +258,17 @@ button:disabled {
   display: none;
 }
 
+.scan-source {
+  overflow-wrap: anywhere;
+  margin: 1rem 0 0;
+  font-weight: 700;
+}
+
+.scan-source time {
+  font-weight: 400;
+  color: var(--muted);
+}
+
 .scan-summary {
   margin: 1rem 0;
   font-size: 1.15rem;

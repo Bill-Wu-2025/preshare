@@ -4,7 +4,7 @@ description: Checks a web app project before its link is shared, published or ex
 license: PolyForm-Noncommercial-1.0.0
 compatibility: Grok Build and other agents that load SKILL.md from .grok/skills, .agents/skills or .claude/skills. Reads project files only. Needs no network access.
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Preshare: check an app before sharing its link
@@ -13,7 +13,7 @@ Only check the project you're working in. Never open, fetch or scan a live app U
 
 ## License
 
-Preshare 0.1.2 | PolyForm Noncommercial 1.0.0
+Preshare 0.1.3 | PolyForm Noncommercial 1.0.0
 https://polyformproject.org/licenses/noncommercial/1.0.0
 Required Notice: Copyright (c) 2026 Bill-Wu-2025, for project-specific material the maintainer is entitled to license.
 Required Notice: Preshare — https://github.com/Bill-Wu-2025/preshare
@@ -27,6 +27,8 @@ Scope and prior rights: https://github.com/Bill-Wu-2025/preshare/blob/main/LICEN
 4. Report in the format below. Mask every secret: the first 6 characters, then …, then the last 4. Never print a full value, even if asked.
 5. Ask the five settings questions and wait.
 6. Write a numbered fix plan for every FIX item. Apply it only after the user replies "apply fixes". Then run the check again.
+
+Distinguish documentation, examples, and test data from running code. A name in a guide does not prove a service is used. Keep checking documents and tests for actual exposed credentials. Do not treat sample sign-in code as access control.
 
 ## Rules
 

@@ -1,6 +1,6 @@
 // G1-G3
 
-import { basename, segments } from "../engine/classify.js";
+import { basename, segments, isReferenceText, isTestSource } from "../engine/classify.js";
 
 const AI_HOST =
   /api\.x\.ai|api\.openai\.com|api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.groq\.com/;
@@ -41,25 +41,30 @@ function locationOf(file) {
 }
 
 export function runG1(file) {
-  if (!file.isPublic) return [];
+  if (!file.isPublic || isReferenceText(file.path) || isTestSource(file.path)) return [];
   const text = file.text ?? "";
   const findings = [];
   const seen = new Set();
   const re = new RegExp(AI_HOST.source, "g");
   for (const match of text.matchAll(re)) {
+    // A bare name in explanatory prose is not evidence of a network call.
+    const prefix = text.slice(Math.max(0, match.index - 32), match.index);
+    if (!/(?:\/\/|["'\x60]|(?:host|endpoint|url)\s*[:=]\s*)$/i.test(prefix)) continue;
+    const suffix = text[match.index + match[0].length];
+    if (suffix && !/[/:?#"'\x60]/.test(suffix)) continue;
     const api = match[0];
     if (seen.has(api)) continue;
     seen.add(api);
     findings.push({
       ruleId: "G1",
       severity: "check",
-      title: "AI API called from the browser",
+      title: "Check browser access to an AI API",
       path: file.path,
       line: lineAt(text, match.index ?? 0),
       preview: api,
-      why: `This public file calls ${api}, so anyone with the link can trigger those paid API calls.`,
+      why: `This public file references ${api}. Check whether visitors can trigger paid API calls.`,
       fixPrompt:
-        `This app calls ${api} from code that runs in the visitor's browser, so anyone with the link can trigger those calls. Tell me which features use it. Then suggest a limit, such as requiring sign-in or a per-visitor cap, and wait for my OK.`,
+        `Check whether visitors can trigger paid calls to ${api} from browser code. Tell me which features use it. Then suggest a limit, such as requiring sign-in or a per-visitor cap, and wait for my OK.`,
       yourStep: "in the publish settings, turn off any API this app doesn't use.",
       location: locationOf(file),
     });

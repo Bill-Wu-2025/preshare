@@ -133,7 +133,7 @@ export function runF3(file) {
     ];
   }
   if (!base.endsWith(".js") && !base.endsWith(".css")) return [];
-  const comment = text.match(/(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=\s*(\S+)/);
+  const comment = text.match(/(?<!["'\x60])(?:\/\/[#@]|\/\*[#@])\s*sourceMappingURL\s*=\s*(\S+)/);
   if (!comment || comment.index === undefined) return [];
   return [
     baseFinding(file, {

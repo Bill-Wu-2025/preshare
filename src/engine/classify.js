@@ -43,6 +43,18 @@ export function segments(path) {
     .filter((part) => part && part !== ".");
 }
 
+// Only for inferring app behavior. Always scan these files for secrets,
+// personal data, sensitive files and unsafe skill commands.
+export function isTestSource(path) {
+  return segments(path.toLowerCase()).some(part => /^(?:tests?|__tests__|__mocks__|fixtures?|__fixtures__|specs?)$/.test(part))
+    || /(?:^|[.-])(?:test|spec|fixtures?)\.[cm]?[jt]sx?$/i.test(basename(path));
+}
+
+export function isReferenceText(path) {
+  return /(?:\.(?:md|markdown|mdown|txt|rst|adoc|map)|^(?:readme|changelog|notice|license))$/i.test(basename(path))
+    || /\.(?:example|sample|template)$/i.test(path);
+}
+
 export function projectContext(files) {
   const hasAppConfig = files.some((file) => {
     if (segments(file.path ?? "").includes("node_modules")) return false;

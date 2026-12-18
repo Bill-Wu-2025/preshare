@@ -14,6 +14,16 @@ const lock = JSON.parse(read("package-lock.json")).packages[""];
 assert.equal(pkg.license, expected);
 assert.equal(lock.license, expected);
 assert.equal(lock.version, pkg.version);
+assert.equal(JSON.parse(read("package-lock.json")).version, pkg.version);
+for (const page of ["index.html", "test.html", "startup.sh"]) {
+  assert.ok(read(page).includes('name="version" content="' + pkg.version + '"'), "Stale version in " + page);
+}
+assert.ok(promptText.startsWith("PRESHARE SELF-CHECK (v" + pkg.version + ")"));
+assert.ok(licenseHeaderMatches(promptText) && licenseHeaderMatches(skillText));
+function licenseHeaderMatches(text) {
+  return text.includes("Preshare " + pkg.version + " | " + title);
+}
+assert.equal(read(".grok/skills/preshare/SKILL.md"), skillText);
 assert.equal(hash(read("LICENSE")), "ffcca38841adb694b6f380647e15f17c446a4d1656fed51a1e2041d064c94cc8");
 assert.equal(hash(read("vendor/fflate-LICENSE.txt")), "0a1df3a083d0c010560aa342e87959c8c1070e6fd54545741f083f22d0c8b551");
 const prior = read("NOTICES.txt");

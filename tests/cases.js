@@ -640,22 +640,22 @@ export function defineScanTests(test) {
     assert(buried.length === 0, "card inside a longer number");
   });
   test("P1 flags 5 emails as CHECK and 20 as FIX", () => {
-    const five = Array.from({ length: 5 }, (_, i) => `person${i}@mail.test.co`).join("\n");
-    const twenty = Array.from({ length: 20 }, (_, i) => `person${i}@mail.test.co`).join("\n");
+    const five = Array.from({ length: 5 }, (_, i) => `person${i}@mail.test`).join("\n");
+    const twenty = Array.from({ length: 20 }, (_, i) => `person${i}@mail.test`).join("\n");
     const check = ofRule(app([file("src/list.txt", five)]), "P1");
     const fix = ofRule(app([file("src/list.txt", twenty)]), "P1");
     assert(check.length === 1 && check[0].severity === "check", "five emails");
-    assert(check[0].preview === maskEmail("person0@mail.test.co"), "email preview");
+    assert(check[0].preview === maskEmail("person0@mail.test"), "email preview");
     assert(fix.length === 1 && fix[0].severity === "fix", "twenty emails");
-    assert(!JSON.stringify(fix).includes("person0@mail.test.co"), "email leaked");
+    assert(!JSON.stringify(fix).includes("person0@mail.test"), "email leaked");
   });
   test("P1 flags 5 phones and 5 street addresses as CHECK", () => {
-    const phones = ["202-867-5301", "202-867-5302", "202-867-5303", "202-867-5304", "202-867-5305"].join("\n");
-    const streets = ["1 Main Street", "2 Oak Avenue", "3 Pine Road", "4 Lake Drive", "5 Hill Lane"].join("\n");
+    const phones = Array.from({ length: 5 }, (_, i) => "202-867-530" + (i + 1)).join("\n");
+    const streets = ["Main Street", "Oak Avenue", "Pine Road", "Lake Drive", "Hill Lane"].map((street, i) => (i + 1) + " " + street).join("\n");
     const phoneHits = ofRule(app([file("src/phones.txt", phones)]), "P1");
     const streetHits = ofRule(app([file("src/streets.txt", streets)]), "P1");
     assert(phoneHits.length === 1 && phoneHits[0].severity === "check", "phones");
-    assert(phoneHits[0].preview === maskPhone("202-867-5301"), "phone preview");
+    assert(phoneHits[0].preview === maskPhone(phones.split("\n")[0]), "phone preview");
     assert(!phoneHits[0].why.includes("Looks like sample data"), "real phones");
     assert(streetHits.length === 1 && streetHits[0].severity === "check", "streets");
     assert(streetHits[0].preview === "*** Street", "street preview");
@@ -668,6 +668,14 @@ export function defineScanTests(test) {
     assert(hits[0].why.includes("Looks like sample data"), hits[0].why);
     assert(!JSON.stringify(hits).includes("user0@example.com"), "sample email leaked");
   });
+  test("P1 distinguishes reserved test contacts without suppressing other data", () => {
+    const people = domain => Array.from({ length: 5 }, (_, i) => "person" + i + "@" + domain).join("\n");
+    const path = "tests/examples.test.js";
+    assert(ofRule([file(path, people("example.org"))], "P1").length === 0, "reserved test contacts");
+    assert(ofRule([file(path, people("mail.co"))], "P1").length === 1, "non-reserved test contacts");
+    const ssn = ["123", "45", "6789"].join("-");
+    assert(ofRule([file(path, people("example.org") + "\n" + ssn)], "P1")[0]?.severity === "fix", "sensitive data missed");
+  });
   test("P1 notes sample data for example.com emails without lowering severity", () => {
     const lines = Array.from({ length: 5 }, (_, i) => `user${i}@example.org`).join("\n");
     const hits = ofRule(app([file("src/demo.txt", lines)]), "P1");
@@ -677,10 +685,10 @@ export function defineScanTests(test) {
   test("P1 misses a README with one email, an image name, and a version", () => {
     const report = scan(
       app([
-        file("README.md", "Write to ada@mail.test.co if you need help.\n"),
+        file("README.md", "Write to ada@mail.test if you need help.\n"),
         file("src/assets.js", 'const file = "logo@2x.png";\nconst version = "2026.12.17";\n'),
         file("CHANGELOG.md", "user1@example.com\nuser2@example.com\nuser3@example.com\nuser4@example.com\nuser5@example.com\n"),
-        file("LICENSE", "ada@mail.test.co bob@mail.test.co cara@mail.test.co dee@mail.test.co ed@mail.test.co\n"),
+        file("LICENSE", "ada@mail.test bob@mail.test cara@mail.test dee@mail.test ed@mail.test\n"),
       ]),
     );
     assert(report.findings.filter((item) => item.ruleId === "P1").length === 0, "skipped docs and names");
@@ -1007,6 +1015,47 @@ export function defineScanTests(test) {
     assert(contents.get("LICENSE")?.startsWith("# PolyForm Noncommercial License 1.0.0"), "wrong license");
     assert(contents.get("NOTICE")?.includes("Required Notice: Preshare"), "missing required notices");
     assert(contents.get("NOTICES.txt")?.includes("Preshare historical notice"), "missing earlier notices");
+  });
+  test("the downloadable skill ZIP does not describe a running app", () => {
+    const report = scan(filesFromZip(buildZip(skillFiles)));
+    assert(report.filesChecked === 4 && report.findings.length === 0, breakdown(report));
+  });
+  test("documentation, examples and test descriptions are not runtime evidence", () => {
+    for (const name of ["README.md", "Guide.MARKDOWN", "help.txt", "guide.rst", "tests/cases.js", "app.spec.ts", "fixtures/demo.js"]) {
+      const report = scan([file(name, 'DATABASE_URL and api.x.ai are examples')]);
+      assert(!report.findings.some(f => f.ruleId === "G1" || f.ruleId === "D1"), name);
+    }
+  });
+  test("a sign-in example cannot hide a database used by the application", () => {
+    const hits = ofRule([file("SKILL.md", "supabase.auth"), file("tests/mock.js", "getSession()"),
+      file("db.js", "const db = process.env.DATABASE_URL")], "D1");
+    assert(hits.length === 1 && hits[0].path === "db.js", "database missed");
+  });
+  test("a code example in a string does not count as a network request or source map", () => {
+    const report = scan([file("help.js", "const example = 'api.x.ai and DATABASE_URL';\nconst hint = '//# sourceMappingURL=x.map';")]);
+    assert(!report.findings.some(f => ["G1", "F3", "D1"].includes(f.ruleId)), breakdown(report));
+  });
+  test("public endpoint configuration, inline scripts and source maps are still checked", () => {
+    const files = [file("client.js", ['const endpoint = "https://api.openai.com/v1";', 'fetch(endpoint);', '//# sourceMappingURL=client.js.map'].join("\n")),
+      file("index.html", '<script>fetch("https://api.x.ai/v1/chat");</script>')];
+    assert(ofRule(files, "G1").length === 2 && ofRule(files, "F3").length === 1, "lost runtime indicators");
+  });
+  test("credentials in docs, fixtures and tests still trigger masked findings", () => {
+    const key = fakeKey(["xai", "-"], 24, 833);
+    for (const name of ["SKILL.md", "sample.txt", "tests/demo.js", "fixtures/data.json", "app.test.ts"]) {
+      const report = scan([file(name, key)]);
+      assert(report.findings.some(f => f.ruleId === "S1" && f.severity === "fix"), name);
+      assert(!JSON.stringify(report).includes(key), "unmasked key");
+    }
+  });
+  test("a skipped-only or empty scan never qualifies for a badge", () => {
+    assert(!offersBadge(scan([])) && !offersBadge(scan([file("yarn.lock","")])), "empty badge");
+  });
+  test("a downloaded report identifies its source without activating Markdown", () => {
+    const report = scan([file("a.js", "")]);
+    report.source = "ZIP: [demo](https://example.org).zip";
+    const md = buildReportMarkdown(report);
+    assert(md.includes("demo") && md.includes(".zip") && !md.includes("[demo]("), "source missing or unsafe");
   });
   test("our own SKILL.md has no G2 findings", async () => {
     if (typeof document === "undefined") {

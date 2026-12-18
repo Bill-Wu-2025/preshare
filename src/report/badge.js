@@ -4,7 +4,7 @@ export const xPostLine = "Checked with Preshare before sharing.";
 export const badgeBlocked = "Fix the red items to get a badge.";
 
 export function offersBadge(report) {
-  return !report.findings.some((item) => item.severity === "fix");
+  return report.filesChecked > 0 && !report.findings.some((item) => item.severity === "fix");
 }
 
 export function badgeDate(createdAt) {

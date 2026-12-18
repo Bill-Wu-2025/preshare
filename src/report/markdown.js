@@ -11,6 +11,7 @@ export function buildReportMarkdown(report) {
   const lines = [
     "# Preshare report",
     "",
+    ...(report.source ? ["Source: " + report.source.replace(/[\r\n]/g, " ").replace(/[\\`*_{}\[\]()<>!|]/g, "\\$&")] : []),
     `Date: ${report.createdAt}`,
     `Checked ${files} ${files === 1 ? "file" : "files"}.`,
     "",

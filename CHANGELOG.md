@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Clear reports, badges, actions and checklist state before reading a new input. Ignore superseded work. Show the source and UTC time in reports.
+- Separate documentation and test examples from runtime indicators. Keep credential checks active. Withhold badges when no files were checked.
+- Run interaction regressions during builds, verify the shipped files and exercise the built application. Preserve the existing license and notices.
+
 ## 0.1.2
 
 - Adopt PolyForm Noncommercial 1.0.0 for covered project material. Document prior rights and third-party terms.

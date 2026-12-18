@@ -3,7 +3,7 @@
 **Source available for noncommercial use.** The [PolyForm Noncommercial License 1.0.0](LICENSE)
 applies to the project materials covered by this release. See [scope and prior rights](LICENSE_SCOPE.md).
 
-**Version 0.1.2** · [Deployment guide](DEPLOY.md) · [Changes](CHANGELOG.md)
+**Version 0.1.3** · [Deployment guide](DEPLOY.md) · [Changes](CHANGELOG.md)
 
 Check your Grok Build app before you share the link.
 
@@ -41,6 +41,11 @@ agents that read SKILL.md.
 a ZIP you exported from Grok Build, or your own public GitHub repository.
 Only open archives you trust. ZIP files are unpacked in memory before scanning.
 
+Each new check clears the previous report, badge and checklist before reading files.
+Editing a repository URL also clears its ownership confirmation. A report includes
+the selected name and UTC time. Review names and paths before sharing a report.
+A badge records a scan with no FIX findings. It is not a safety certification.
+
 ## What it checks
 
 FIX    Remove this before you share. Example: an xai- key in app.js.
@@ -55,6 +60,10 @@ information in seed files. Databases: tables or rules that let anyone
 read or write without signing in.
 
 Every key Preshare shows is masked (first 6 and last 4 characters).
+
+Database and AI-service checks distinguish documentation and test material
+from runtime clues. These are heuristics. Credential checks still run on text
+in documentation and tests. Check deployment settings and access separately.
 
 ## What it does not do
 

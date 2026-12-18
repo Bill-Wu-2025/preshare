@@ -123,7 +123,8 @@ function rawUrl(owner, repo, ref, path) {
 export async function loadGithubRepo(input, options = {}) {
   const parsed = parseGithubUrl(input);
   if (!parsed.ok) throw new GithubError(parsed.message);
-  const fetchImpl = options.fetch ?? globalThis.fetch;
+  const request = options.fetch ?? globalThis.fetch;
+  const fetchImpl = url => request(url, { signal: options.signal });
   const onProgress = options.onProgress ?? (() => {});
   const repoUrl = `https://api.github.com/repos/${encodeURIComponent(parsed.owner)}/${encodeURIComponent(parsed.repo)}`;
   const repoResponse = await githubFetch(fetchImpl, repoUrl);

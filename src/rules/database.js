@@ -1,6 +1,6 @@
 // D1-D3
 
-import { basename, segments, skipReason } from "../engine/classify.js";
+import { basename, segments, skipReason, isReferenceText, isTestSource } from "../engine/classify.js";
 
 const DATABASE_SIGNALS = [
   { re: /@supabase\/supabase-js/, name: "Supabase" },
@@ -16,8 +16,8 @@ const DATABASE_SIGNALS = [
   { re: /(?:from|require\()\s*["']mongodb["']/, name: "MongoDB" },
   { re: /(?:from|require\()\s*["']postgres["']/, name: "Postgres" },
   { re: /(?:from|require\()\s*["']pg["']/, name: "Postgres" },
-  { re: /\bPOSTGRES_URL\b/, name: "Postgres" },
-  { re: /\bDATABASE_URL\b/, name: "a database" },
+  { re: /\.POSTGRES_URL\b|["']POSTGRES_URL["']|\bPOSTGRES_URL\b(?=\s*(?:[:=,;})\]]|$))/m, name: "Postgres" },
+  { re: /\.DATABASE_URL\b|["']DATABASE_URL["']|\bDATABASE_URL\b(?=\s*(?:[:=,;})\]]|$))/m, name: "a database" },
 ];
 
 const SIGN_IN = [
@@ -51,9 +51,9 @@ function locationOf(file) {
   return file.isPublic ? "Public when shared" : "In source only";
 }
 
-function visibleFiles(file, ctx) {
+function runtimeFiles(file, ctx) {
   const files = Array.isArray(ctx?.files) && ctx.files.length > 0 ? ctx.files : [file];
-  return files.filter((entry) => !skipReason(entry));
+  return files.filter(entry => !skipReason(entry) && !isReferenceText(entry.path) && !isTestSource(entry.path));
 }
 
 function databaseHit(text) {
@@ -68,25 +68,32 @@ function hasSignIn(text) {
   return SIGN_IN.some((re) => re.test(text));
 }
 
+// A project context lives for one scan. Mock sign-in and docs must not suppress
+// a real finding. Avoid rescanning every file for each call to the rule.
+const databaseSources = new WeakMap();
 export function runD1(file, ctx) {
-  const files = visibleFiles(file, ctx);
-  if (files.some((entry) => hasSignIn(entry.text ?? ""))) return [];
-  const first = files.find((entry) => databaseHit(entry.text ?? ""));
-  if (!first || first.path !== file.path) return [];
+  const key = ctx ?? file;
+  if (!databaseSources.has(key)) {
+    const files = runtimeFiles(file, ctx);
+    const first = files.some(entry => hasSignIn(entry.text ?? ""))
+      ? null : files.find(entry => databaseHit(entry.text ?? ""));
+    databaseSources.set(key, first?.path);
+  }
+  if (databaseSources.get(key) !== file.path) return [];
   const hit = databaseHit(file.text ?? "");
   if (!hit) return [];
   return [
     {
       ruleId: "D1",
       severity: "check",
-      title: "Database without sign-in",
+      title: "Check database access",
       path: file.path,
       line: lineAt(file.text ?? "", hit.index),
       preview: hit.preview,
-      why: `This app stores data in ${hit.name}, and no sign-in code was found, so who can read it depends on a setting this scan cannot see.`,
+      why: `The project references ${hit.name}. No sign-in code was found. Check access settings if this database is in use.`,
       fixPrompt:
-        `This app stores data in ${hit.name}, and I can't find sign-in code. Don't change anything yet. Tell me: what data the app stores, who can read it and who can write it when someone opens the link while signed out, and whether this app's access setting is only me, anyone with the link, or public.`,
-      yourStep: "open the link in a private window while signed out and try to see or change someone else's data.",
+        `Check whether this app uses ${hit.name}. I can't find sign-in code. Don't change anything yet. Tell me: what data the app stores, who can read it and who can write it when someone opens the link while signed out, and whether this app's access setting is only me, anyone with the link, or public.`,
+      yourStep: "open the link in a private window while signed out and check access with your own test records.",
       location: locationOf(file),
     },
   ];

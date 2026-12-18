@@ -1,6 +1,6 @@
 {
   "name": "preshare",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Pre-publication checks for your own Grok Build projects",
   "type": "module",
   "license": "PolyForm-Noncommercial-1.0.0",

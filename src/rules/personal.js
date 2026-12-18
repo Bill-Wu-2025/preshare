@@ -1,6 +1,6 @@
 // P1
 
-import { basename, segments } from "../engine/classify.js";
+import { basename, segments, isTestSource } from "../engine/classify.js";
 import { maskCard, maskEmail, maskPhone, maskSsn, maskStreet } from "../engine/mask.js";
 
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
@@ -226,6 +226,9 @@ export function runP1(file) {
     (emails.length > 0 || phones.length > 0) &&
     emails.every((item) => isSampleEmail(item.raw)) &&
     phones.every((item) => isSamplePhone(item.raw));
+  // Only reserved example contacts in test source qualify. Never mute a FIX,
+  // non-reserved contact, or a finding based on street addresses.
+  if (isTestSource(file.path) && severity === "check" && sample && streets.length < 5 && records === 0) return [];
   const why = sample
     ? "This file contains personal data that should not be published with the app. Looks like sample data."
     : "This file contains personal data that should not be published with the app.";

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="version" content="0.1.1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preshare | Check your project before sharing</title>
+  <meta name="description" content="Review your Grok Build project for exposed keys, private files and personal data before sharing it. Check local files in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <header>
+      <h1>Preshare: check your Grok Build app before you share the link</h1>
+    </header>
+    <div class="tabs" role="tablist" aria-label="Preshare sections">
+      <button type="button" role="tab" id="tab-prompt" aria-controls="panel-prompt" aria-selected="true">Self-check prompt</button>
+      <button type="button" role="tab" id="tab-skill" aria-controls="panel-skill" aria-selected="false" tabindex="-1">Skill</button>
+      <button type="button" role="tab" id="tab-files" aria-controls="panel-files" aria-selected="false" tabindex="-1">Check files</button>
+    </div>
+    <main>
+      <section id="panel-prompt" role="tabpanel" aria-labelledby="tab-prompt">
+        <textarea id="self-check" readonly spellcheck="false" aria-label="Self-check prompt"></textarea>
+        <div class="actions">
+          <button type="button" id="copy-prompt">Copy prompt</button>
+          <p id="copy-status" class="status" role="status"></p>
+        </div>
+      </section>
+      <section id="panel-skill" role="tabpanel" aria-labelledby="tab-skill" hidden>
+        <p>A skill is a SKILL.md file an agent reads before it starts work.</p>
+        <p>This one tells Grok Build how to check the project you have open, before you share the link.</p>
+        <p>It reads that project's files only. It does not open a live app.</p>
+        <textarea id="skill-text" readonly spellcheck="false" aria-label="Preshare skill file"></textarea>
+        <div class="actions">
+          <button type="button" id="download-skill" class="copy">Download skill (.zip)</button>
+          <p id="skill-status" class="status" role="status"></p>
+        </div>
+        <p>Unzip into .grok/skills/ in your project, then ask: is this safe to share?</p>
+      </section>
+      <section id="panel-files" role="tabpanel" aria-labelledby="tab-files" hidden>
+        <div id="drop-zone" class="drop-zone">
+          <p id="ios-note" class="ios-only">Folder picking isn't available on this phone. Zip the project and choose the .zip.</p>
+          <div id="intake" class="intake">
+            <label class="file-button folder-choice">
+              Choose folder
+              <input id="folder-input" class="visually-hidden" type="file" webkitdirectory multiple>
+            </label>
+            <label class="file-button zip-choice">
+              Choose a .zip
+              <input id="zip-input" class="visually-hidden" type="file" accept=".zip,application/zip">
+            </label>
+          </div>
+          <p>Or drop a folder, files, or a .zip here. Use only trusted archives. Nothing is uploaded.</p>
+          <div class="actions">
+            <button type="button" id="download-sample" class="copy">Download sample project</button>
+            <p id="sample-note" class="status">Sample project with fake keys and fake data</p>
+            <p id="download-status" class="status" role="status"></p>
+          </div>
+        </div>
+        <section class="github-block">
+          <h2>Check a public GitHub repo</h2>
+          <form id="github-form">
+            <label for="github-url">Repository URL</label>
+            <input id="github-url" type="text" autocomplete="off" spellcheck="false" placeholder="https://github.com/owner/repo">
+            <p class="hint">Don't make a private repo public just to check it. Making it public is the leak. Use a folder or zip instead.</p>
+            <label class="own-project" for="github-own">
+              <input id="github-own" type="checkbox" required>
+              <span>This is my own project.</span>
+            </label>
+            <div class="actions">
+              <button type="submit" id="github-check" class="copy" disabled>Check</button>
+              <p id="github-status" class="status" role="status"></p>
+            </div>
+          </form>
+        </section>
+        <p id="scan-status" class="scan-status" role="status"></p>
+        <div id="report"></div>
+        <section class="checklist-block">
+          <h2 id="checklist-title"></h2>
+          <ul id="checklist" class="checklist"></ul>
+        </section>
+        <section class="limits">
+          <h2>What Preshare can't tell you</h2>
+          <ul>
+            <li>It can't see your publish settings.</li>
+            <li>It can't prove a database is protected.</li>
+            <li>It can't catch every key format.</li>
+            <li>A clean result isn't a guarantee.</li>
+          </ul>
+        </section>
+      </section>
+    </main>
+    <p class="tools"><a href="test.html">Test runner</a></p>
+    <footer>
+      <p>Local checks stay in your browser. Repository checks contact GitHub. Not affiliated with xAI.</p>
+    </footer>
+  </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

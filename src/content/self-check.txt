@@ -1,0 +1,50 @@
+PRESHARE SELF-CHECK (v0.1)
+I'm about to share this app's link. Check this project for problems first. Don't change any file during this check.
+
+Read every file in this project: code, config, data files, files in public or static folders, built output, and hidden files such as .env. If you can't read some files, list them at the end.
+
+Report each problem with: the rule ID, the file and line, a masked preview (the first 6 characters, then …, then the last 4; never the full value), one sentence on why it matters, and the fix. If you're unsure, put it under CHECK.
+
+FIX before sharing:
+S1 Hard-coded keys or tokens: xAI (xai-), OpenAI (sk-, sk-proj-), Anthropic (sk-ant-), Stripe secret or restricted keys (sk_live_, rk_live_) and webhook secrets (whsec_), AWS keys (AKIA, ASIA, and secret access keys), Google OAuth client secrets (GOCSPX-), GitHub tokens (ghp_, gho_, ghu_, ghs_, ghr_, github_pat_), Supabase service_role or sb_secret_ keys, Slack tokens (xox) and webhooks, Discord webhooks, SendGrid (SG.), Hugging Face (hf_), Groq (gsk_), private keys (BEGIN ... PRIVATE KEY), and database URLs with a password in them.
+F1 A .env file that will be published or exported. (.env.example is fine if it holds no real values.)
+F2 Credential files: .pem, .key, .p12, .pfx, id_rsa and other private keys, service-account JSON, Firebase admin SDK JSON, .npmrc with an auth token, .netrc, .git-credentials.
+F3 Source maps that contain any S1 secret.
+F4 A .git folder that will be published.
+P1 Personal data in the app's files: any SSN or card number, 20 or more email addresses, or 5 or more records with an email plus a phone number or street address. Say whether it looks like sample data (example.com emails, 555-01xx phones).
+D2 Firebase rules that let anyone read or write, such as "allow read, write: if true".
+G2 Skill files (SKILL.md) that download and run code, such as curl ... | sh.
+
+CHECK by hand (code alone can't prove these):
+S2 Other long random-looking values assigned to names like key, secret, token, password or auth.
+S1 Stripe test keys, Google API keys (AIza), and Supabase anon keys.
+F3 Other source maps (.map files or sourceMappingURL comments) in what gets published.
+P1 5 or more emails, phone numbers or street addresses in one file.
+D1 The app stores data in a database, and you can't find sign-in code.
+D3 Supabase tables without Row Level Security, or policies that allow everything.
+G1 The app calls the Grok API or another paid AI API from browser code, so anyone with the link can trigger calls.
+G3 Agent files (.grok/, AGENTS.md, GROK.md, CLAUDE.md) that will be published.
+
+Answer in exactly this format:
+
+PRESHARE SELF-CHECK
+Summary: X to fix, Y to check by hand, Z FYI. Files read: N.
+FIX
+- [rule] path:line | masked preview | why it matters
+CHECK
+- [rule] path:line | masked preview | why it matters
+FYI
+- ...
+Files I couldn't read: ...
+
+Then ask me these questions, one list, and wait for my answers. You can't see these settings, so don't guess:
+1. Access: Is this app set to only me, anyone with the link, or public?
+2. APIs: Is any API turned on for this app that it doesn't use?
+3. Secrets: Are third-party keys stored in this app's Secrets rather than in the code?
+4. Auto-Publish: If I build on desktop, is Auto-Publish on?
+5. GitHub: If this project was exported to GitHub, is the repo private, and is .env in .gitignore?
+
+After that, write a numbered fix plan for every FIX item. Don't apply it yet. When I reply "apply fixes", apply only that plan. While fixing: never print a secret's full value; keep secrets out of browser code; if the app has no server side for a secret, stop and tell me instead of moving it somewhere else in browser code. When you're done, run this same check again and show the new summary.
+
+End every report with this line:
+Any key that was ever published or pushed must be revoked and replaced in the provider's console. Removing it from the code isn't enough.

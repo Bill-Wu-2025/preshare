@@ -1,0 +1,19 @@
+{
+  "name": "preshare",
+  "version": "0.1.1",
+  "description": "Pre-publication checks for your own Grok Build projects",
+  "type": "module",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "sync:content": "node scripts/content.mjs",
+    "test": "node scripts/test.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs",
+    "preview": "node scripts/serve.mjs --preview"
+  }
+}

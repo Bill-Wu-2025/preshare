@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="version" content="0.1.1">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preshare tests</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="page">
+    <p id="summary" class="summary">Running tests…</p>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Preshare test results</caption>
+        <thead>
+          <tr>
+            <th scope="col">Test</th>
+            <th scope="col">Result</th>
+            <th scope="col">Details</th>
+          </tr>
+        </thead>
+        <tbody id="results"></tbody>
+      </table>
+    </div>
+    <p class="tools"><a href="index.html">Back to Preshare</a></p>
+    <footer>
+      <p>Local checks stay in your browser. Repository checks contact GitHub. Not affiliated with xAI.</p>
+    </footer>
+  </div>
+  <script type="module" src="tests/runner.js"></script>
+</body>
+</html>
